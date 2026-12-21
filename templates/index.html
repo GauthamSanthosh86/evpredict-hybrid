@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EV Energy Consumption Predictor</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    font-family:'Montserrat',sans-serif;
+    background:linear-gradient(180deg,#eef1ef,#f6f7f6);
+    color:#1f2933;
+}
+.navbar{
+    background:rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    border-bottom:1px solid rgba(0,0,0,0.05);
+}
+.navbar-brand{
+    font-weight:600;
+}
+.hero-section{
+    padding:5rem 0 4rem;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(31,122,74,0.95),
+            rgba(25,135,84,0.85)
+        ),
+        url('https://images.unsplash.com/photo-1593941707882-a5bac6861d75?q=80&w=2070');
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+    color:white;
+    text-align:center;
+}
+
+.form-container{
+    max-width:980px;
+    margin:3rem auto 2rem;
+    padding:2.5rem;
+    background:rgba(255,255,255,0.65);
+    backdrop-filter: blur(20px);
+    border-radius:22px;
+    box-shadow:0 30px 60px rgba(0,0,0,0.12);
+    animation:fadeUp .8s ease;
+}
+.form-section-title{
+    margin-top:2rem;
+    margin-bottom:1.2rem;
+    padding-bottom:.4rem;
+    font-weight:600;
+    color:#1f7a4a;
+    border-bottom:1px solid rgba(31,122,74,.25);
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+}
+.form-control{
+    border-radius:14px;
+    border:1px solid rgba(0,0,0,0.12);
+    padding:.7rem .9rem;
+}
+.form-control:focus{
+    border-color:#1f7a4a;
+    box-shadow:0 0 0 .18rem rgba(31,122,74,.15);
+}
+.btn-predict{
+    background:#1f7a4a;
+    color:white;
+    border:none;
+    padding:.8rem 2.5rem;
+    border-radius:999px;
+    box-shadow:0 12px 25px rgba(31,122,74,.35);
+}
+.info-cards{
+    margin:2.5rem auto 4rem;
+}
+.info-card{
+    background:rgba(255,255,255,.9);
+    backdrop-filter: blur(14px);
+    border-radius:18px;
+    padding:1.5rem;
+    display:flex;
+    gap:1rem;
+    align-items:flex-start;
+    box-shadow:0 20px 40px rgba(0,0,0,.08);
+    opacity:0;
+    transform:translateY(20px);
+    animation:cardIn .6s ease forwards;
+}
+.info-card:nth-child(1){animation-delay:.1s}
+.info-card:nth-child(2){animation-delay:.25s}
+.info-card:nth-child(3){animation-delay:.4s}
+.info-icon{
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#1f7a4a,#6dd6a4);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+}
+@keyframes fadeUp{
+    from{opacity:0;transform:translateY(30px)}
+    to{opacity:1}
+}
+@keyframes cardIn{
+    to{opacity:1;transform:none}
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg fixed-top">
+<div class="container">
+<a class="navbar-brand" href="/">
+<i class="fas fa-bolt text-success me-2"></i>EV-Predict
+</a>
+<div class="ms-auto">
+<a href="/" class="btn btn-sm me-2 {% if active=='power' %}btn-success{% else %}btn-outline-secondary{% endif %}">Energy</a>
+<a href="/range" class="btn btn-sm {% if active=='range' %}btn-success{% else %}btn-outline-secondary{% endif %}">Range</a>
+</div>
+</div>
+</nav>
+
+<div style="height:70px"></div>
+
+<header class="hero-section">
+<div class="container">
+<h1>EV Energy Consumption Predictor</h1>
+<p class="lead">Estimate energy consumption using intelligent machine learning</p>
+</div>
+</header>
+
+<main class="container">
+<div class="form-container">
+
+<form action="/predict" method="post">
+
+<h2 class="form-section-title"><i class="fas fa-route"></i>Trip Details</h2>
+<div class="row">
+<div class="col-md-6 mb-3">
+<label>Trip Distance (km)</label>
+<input type="number" step="any" class="form-control" name="trip_distance" required>
+</div>
+<div class="col-md-6 mb-3">
+<label>Trip Time Length (minutes)</label>
+<input type="number" class="form-control" name="trip_time_length" required>
+</div>
+</div>
+
+<div class="row">
+<div class="col-md-6 mb-3">
+<label>Time of Day</label>
+<input type="number" step="0.01" class="form-control" name="time_of_day" required>
+</div>
+<div class="col-md-6 mb-3">
+<label>Day of Week</label>
+<input type="number" class="form-control" name="day_of_week" required>
+</div>
+
+</div>
+
+<h2 class="form-section-title"><i class="fas fa-tachometer-alt"></i>Performance Metrics</h2>
+<div class="row">
+<div class="col-md-4 mb-3">
+<label>Speed (km/h)</label>
+<input type="number" step="any" class="form-control" name="speed" required>
+</div>
+<div class="col-md-4 mb-3">
+<label>Current (A)</label>
+<input type="number" step="any" class="form-control" name="current" required>
+</div>
+<div class="col-md-4 mb-3">
+<label>Total Voltage (V)</label>
+<input type="number" step="any" class="form-control" name="total_voltage" required>
+</div>
+</div>
+
+<h2 class="form-section-title"><i class="fas fa-thermometer-half"></i>Battery & Location</h2>
+<div class="row">
+<div class="col-md-4 mb-3">
+<label>Max Temp (°C)</label>
+<input type="number" step="any" class="form-control" name="max_temp" required>
+</div>
+<div class="col-md-4 mb-3">
+<label>Min Temp (°C)</label>
+<input type="number" step="any" class="form-control" name="min_temp" required>
+</div>
+</div>
+
+<div class="row">
+<div class="col-md-6 mb-3">
+<label>Longitude</label>
+<input type="number" step="any" class="form-control" name="longitude" required>
+</div>
+<div class="col-md-6 mb-3">
+<label>Latitude</label>
+<input type="number" step="any" class="form-control" name="latitude" required>
+</div>
+</div>
+
+<div class="text-center mt-4">
+<button type="submit" class="btn btn-predict">
+<i class="fas fa-bolt me-2"></i>Predict Energy Consumption
+</button>
+</div>
+
+</form>
+
+</div>
+</main>
+
+<div class="container info-cards">
+<div class="row g-4">
+<div class="col-md-4">
+<div class="info-card">
+<div class="info-icon"><i class="fas fa-brain"></i></div>
+<div><strong>ML-Driven</strong><br><small>Uses trained ML models</small></div>
+</div>
+</div>
+<div class="col-md-4">
+<div class="info-card">
+<div class="info-icon"><i class="fas fa-bolt"></i></div>
+<div><strong>Real Inputs</strong><br><small>Speed, voltage, current</small></div>
+</div>
+</div>
+<div class="col-md-4">
+<div class="info-card">
+<div class="info-icon"><i class="fas fa-leaf"></i></div>
+<div><strong>Eco Focus</strong><br><small>Energy efficient mobility</small></div>
+</div>
+</div>
+</div>
+</div>
+
+</body>
+</html>
